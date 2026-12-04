@@ -2,7 +2,8 @@ import {
   choice, compare, digest, hash, id, instant, integer, list, requireThat, shape, text,
 } from './values.mjs';
 
-const kinds = ['proposal', 'approval', 'suspension', 'revocation', 'receipt', 'case-open', 'case-close'];
+const kinds = ['proposal', 'approval', 'suspension', 'revocation', 'receipt', 'case-open', 'case-close',
+  'notice', 'notice-ack', 'notice-close'];
 
 export function fileName(value, label) {
   requireThat(typeof value === 'string' && value.length <= 160 &&
@@ -97,8 +98,31 @@ function caseClose(raw) {
   };
 }
 
+function notice(raw) {
+  shape(raw, '停用通知', ['notice', 'release', 'sites'], ['note']);
+  return {
+    notice: id(raw.notice, '通知编号'), release: id(raw.release, '稿号'),
+    sites: list(raw.sites, 1, 100, '通知站点', id, (entry) => entry).sort(compare),
+    ...(Object.hasOwn(raw, 'note') ? { note: text(raw.note, '通知备注') } : {}),
+  };
+}
+
+function noticeAck(raw) {
+  shape(raw, '停用通知收悉', ['notice', 'site']);
+  return { notice: id(raw.notice, '通知编号'), site: id(raw.site, '站点') };
+}
+
+function noticeClose(raw) {
+  shape(raw, '停用通知办结', ['notice', 'site', 'note']);
+  return {
+    notice: id(raw.notice, '通知编号'), site: id(raw.site, '站点'),
+    note: text(raw.note, '办结备注'),
+  };
+}
+
 const decoders = {
   proposal, approval, suspension, revocation, receipt, 'case-open': caseOpen, 'case-close': caseClose,
+  notice, 'notice-ack': noticeAck, 'notice-close': noticeClose,
 };
 
 export function envelope(raw) {

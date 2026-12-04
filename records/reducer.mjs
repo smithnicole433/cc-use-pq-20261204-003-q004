@@ -4,11 +4,15 @@ import { approve, propose, revoke, suspend } from '../distribution/catalog.mjs';
 import { acceptDeliveryFile } from '../distribution/intake.mjs';
 import { acceptReceipt } from '../distribution/receipts.mjs';
 import { closeCase, openCase } from '../distribution/cases.mjs';
+import {
+  acknowledgeNotice, closeNotice, deliverNotice,
+} from '../distribution/notices.mjs';
 import { instant, requireThat, shape } from '../domain/values.mjs';
 
 const operations = {
   proposal: propose, approval: approve, suspension: suspend, revocation: revoke,
   receipt: acceptReceipt, 'case-open': openCase, 'case-close': closeCase,
+  notice: deliverNotice, 'notice-ack': acknowledgeNotice, 'notice-close': closeNotice,
 };
 
 export function reduce(state, operation, receivedText) {
@@ -21,7 +25,7 @@ export function reduce(state, operation, receivedText) {
     return {
       state: {
         roster: authority, releases: {}, versions: {}, revocations: {}, lanes: {},
-        cases: {}, caseOrigins: {}, lastReceipt: received,
+        cases: {}, caseOrigins: {}, notices: {}, lastReceipt: received,
       },
       result: {
         state: 'initialized',

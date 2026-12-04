@@ -1,5 +1,6 @@
 import { trust, withdrawal } from './security.mjs';
 import { coverage, deliveryHistory, rollout } from './reconciliation.mjs';
+import { noticeBoard, noticeDetails } from '../distribution/notices.mjs';
 import { catalogEntry, releaseById } from '../distribution/catalog.mjs';
 import { findReceipt, laneFor, readiness } from '../distribution/receipts.mjs';
 import {
@@ -83,7 +84,7 @@ export function cases(state, query) {
 }
 
 const views = { station, release, fleet, receipt, case: caseDetails, cases, coverage, rollout, trust, withdrawal,
-  'delivery-history': deliveryHistory,
+  'delivery-history': deliveryHistory, notices: noticeBoard, notice: noticeDetails,
 };
 
 export function readState(state, kind, query, at) {

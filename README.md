@@ -10,10 +10,11 @@
 npm test
 npm run build
 npm run acceptance
+npm run handoff
 node bin/lesson-receipts.mjs --help
 ```
 
-验收程序生成临时签名资格和本地合成材料，经命令行走完报审、乱序补报、差异立案、恢复和停用。测试和验收会清理临时台账。
+验收程序生成临时签名资格和本地合成材料，经命令行走完报审、乱序补报、差异立案、恢复和停用。测试和验收会清理临时台账。`npm run handoff` 另走一次两站停用通知交接：看板同时区分已收悉待现场移除、现场有证待收悉、证据齐备待办结与已办结，并保留收悉与移除两份独立证据摘要。
 
 ## 操作约定
 
@@ -23,6 +24,9 @@ node bin/lesson-receipts.mjs --help
 - 送审件 `proposal` 包含 `release`、`channel`、`version`、`title`、`sites`、`files`、`expires`。以返回的课件 `digest` 审签 `approval`，包含 `release`、`digest`、`starts`。批准人与编者分别签署，覆盖目标范围。渠道版本递增，仅对目标站点生效。已生效的新版本停用或到期时，保持明确的不可用状态。
 - 回执 `receipt` 包含 `site`、`channel`、`sequence`、`release`、`state`。安装状态 `installed` 另含实测 `files`，移除状态 `removed` 对应同一现场已观测的安装。单个站点和渠道内从 1 开始计号。跨度在 128 内的后件可以等待原件，回执到达距观察最多 14 天。可以提交一次性 `receipt-file`，由 `items` 携带各自签名的回执，整批原子入库。
 - 保管人可办理 `suspension`（`release`、`reason`）或撤回签名资格 `revocation`（`key`、`reason`）。即时限制现行业务，保留此前可核验事实。站点状态需查看现场证据才能判断。
+- 停用决定生效后，保管人办理停用通知 `notice`（`notice`、`release`、`sites`、可选 `note`）。通知只在明确点名的站点与该停用决定范围内有效，`sites` 必须是课件目标站点的子集；同一停用决定可发起多轮通知，每轮以独立通知编号隔离。
+- 站点用 `notice-ack`（`notice`、`site`）确认收悉，须由覆盖本站的 `station` 资格签署，且签署不得早于通知交付。收悉只绑定本通知本站：同频道其他停用的签收、上一轮通知的收悉都不能抵用本次通知；重复收悉同一通知会被拒绝。
+- 通知的现场办结 `notice-close`（`notice`、`site`、`note`）由保管人逐站办理，须同时具备两项独立证据：站点收悉证明，以及本通知交付之后、针对原课件稿的 `removed` 回执。停用前因教学安排的移除回执、已被另一轮通知办结引用的移除回执都不能替代本次处置。收悉证明与现场证据可分开到达、分别补齐，任一方动作都不代表整站收口。
 - 负责人用 `case-open`（`case`、`site`、`channel`、`sequence`、`note`）登记已确认的差异。用 `case-close`（`case`、`sequence`、`note`）引用其处理后采得的同站最新、现行合格回执。
 
 ## 查询与恢复
@@ -36,6 +40,7 @@ node bin/lesson-receipts.mjs --help
 | `release`、`rollout` | `release`，预查另需 `starts` | 审批状态、目标站点、计划切换影响 |
 | `trust` | `key` | 资格状态、涉及站点和近期回执 |
 | `withdrawal` | `release` | 各站已确认移除或接续、仍待确认或停用后又安装 |
+| `notices`、`notice` | 看板按 `release`（可加 `site` 筛选），单份按 `notice` | 停用通知逐站状态、下一步待办及办结依据 |
 | `case`、`cases` | 单案需 `case`，待办清单可按站点或渠道筛选 | 已登记偏差及恢复证据 |
 
 `journal` 分页提供操作位置和日志摘要，`audit` 从原始签署证据重放并核对当前状态。物化状态异常时，`rebuild` 基于完整有效的原始日志重建。使用 `export` 保存小型日志前缀（至多 1000 项、8 MiB）。归档核验和导入需另外持有可信位置与链头的 `{position,head}` 检查点，`restore` 只允许向空资料库恢复。校验结果的可信范围取决于初始名册、独立检查点、签名密钥与本地操作授权。
